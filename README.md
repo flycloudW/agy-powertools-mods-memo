@@ -2,6 +2,17 @@
 
 [中文](#中文说明) | [English](#english)
 
+<table>
+  <tr>
+    <th width="50%">Dark Mode / 深色主题</th>
+    <th width="50%">Light Mode / 浅色主题</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/preview-dark.png" alt="Overview Memo Dark Mode" width="320" /></td>
+    <td align="center"><img src="docs/images/preview-light.png" alt="Overview Memo Light Mode" width="320" /></td>
+  </tr>
+</table>
+
 ---
 
 ## 中文说明
