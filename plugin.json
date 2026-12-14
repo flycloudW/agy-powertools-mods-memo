@@ -1,0 +1,10 @@
+{
+  "name": "agy-powertools-mods-memo",
+  "displayName": "Overview Memo (Powertools Mod)",
+  "version": "1.0.0",
+  "author": "flycloudW",
+  "homepage": "https://github.com/flycloudW/agy-powertools-mods-memo",
+  "repository": "https://github.com/flycloudW/agy-powertools-mods-memo",
+  "logo": "assets/logo.svg",
+  "description": "Adds a collapsible, auto-growing global checklist and scratchpad memo card inside Antigravity's Overview panel."
+}

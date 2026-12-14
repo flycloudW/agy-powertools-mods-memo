@@ -1,0 +1,14 @@
+{
+  "command": "node",
+  "args": [
+    "main.mjs"
+  ],
+  "env": {
+    "AGY_MEMO_VERSION": "1.0.0",
+    "NODE_USE_ENV_PROXY": "0"
+  },
+  "restart_policy": "always",
+  "display_name": "Overview Memo",
+  "description": "Mounts a collapsible global checklist and scratchpad memo card inside Antigravity's Overview panel.",
+  "has_web_ui": false
+}
