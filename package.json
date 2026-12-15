@@ -1,6 +1,6 @@
 {
   "name": "agy-powertools-mods-memo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Companion mod for Agy Powertools: collapsible, auto-growing global checklist and scratchpad memo inside Antigravity's Overview panel.",

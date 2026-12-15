@@ -49,7 +49,7 @@ sh ./uninstall.sh
 也可直接在 Antigravity 插件管理页随时禁用或卸载；停用时插件会自动清理已注入的 DOM 与样式。
 
 ### 安全与运行时权限披露
-- **零外部网络访问**：不连接任何外部域名。仅请求本机回环 `http://127.0.0.1:<port>/json/list`（`redirect: 'error'`、3 秒超时）及经严格校验的本机 `ws://<loopback>:<port>/devtools/page/<id>`，并在每次页面导航后重新校验来源。
+- **无外部网络访问**：不连接任何外部域名。仅请求本机回环 `http://127.0.0.1:<port>/json/list`（`redirect: 'error'`、3 秒超时）及经严格校验的本机 `ws://<loopback>:<port>/devtools/page/<id>`；锁定初始 Hub 来源（origin），在导航开始、同文档路由切换或上下文销毁/清空时立即暂停接收与推送，并在校验与注入前后二次核对来源与主框架上下文身份。
 - **注册组件**：仅注册 1 个无侧栏后台 Sidecar（`sidecars/memo/sidecar.json`，`has_web_ui: false`，`restart_policy: always`）；**不注册任何 MCP 服务器或 Hook**。
 - **只读路径**：读取 Antigravity 本机 `DevToolsActivePort` 文件（Windows `%APPDATA%\Antigravity\DevToolsActivePort`、macOS `~/Library/Application Support/Antigravity/DevToolsActivePort`、Linux `${XDG_CONFIG_HOME:-~/.config}/Antigravity/DevToolsActivePort`，支持环境变量 `ANTIGRAVITY_CDP_PORT_FILE` / `AGY_BROWSER_ACTIVE_PORT_FILE` / `ANTIGRAVITY_USER_DATA_DIR` 覆盖）。
 - **写入路径**：仅读写本插件私有目录 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-memo/memo.json`（明文 JSON，原子替换、拒绝符号链接；若文件损坏则进入保护模式绝不静默覆盖，仅在用户主动点击「备份并重置」时生成同目录 `.corrupt.<timestamp>.bak` 备份）。
@@ -97,7 +97,7 @@ sh ./uninstall.sh --remove-data
 ```
 
 ### Security & Runtime Disclosure
-- **Zero External Network**: No outbound internet requests. Connects solely to loopback `http://127.0.0.1:<port>/json/list` (`redirect: 'error'`, 3s timeout) and strictly validated loopback `ws://<loopback>:<port>/devtools/page/<id>` endpoints, re-verifying page origin after every navigation.
+- **No External Network Access**: No outbound internet requests. Connects solely to loopback `http://127.0.0.1:<port>/json/list` (`redirect: 'error'`, 3s timeout) and strictly validated loopback `ws://<loopback>:<port>/devtools/page/<id>` endpoints. Pins the initial Hub origin, immediately suspends binding/push traffic on navigation start, within-document navigation, or context clear/destroy, and re-verifies origin and main-frame context identity before and after injection.
 - **Registered Components**: Registers one headless Sidecar (`sidecars/memo/sidecar.json`, `has_web_ui: false`, `restart_policy: always`). Registers **no MCP servers** and **no Hooks**.
 - **Read-Only Paths**: Reads Antigravity's local `DevToolsActivePort` file (`%APPDATA%\Antigravity\DevToolsActivePort` on Windows, `~/Library/Application Support/Antigravity/DevToolsActivePort` on macOS, `${XDG_CONFIG_HOME:-~/.config}/Antigravity/DevToolsActivePort` on Linux, or env overrides `ANTIGRAVITY_CDP_PORT_FILE` / `AGY_BROWSER_ACTIVE_PORT_FILE` / `ANTIGRAVITY_USER_DATA_DIR`).
 - **Write Paths**: Writes strictly inside `~/.gemini/antigravity/plugin_data/agy-powertools-mods-memo/memo.json` (plain-text JSON, atomic writes with symlink checks; on JSON corruption it enters read-only protection instead of overwriting, creating `.corrupt.<timestamp>.bak` only upon explicit user reset).
