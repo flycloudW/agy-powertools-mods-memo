@@ -11,11 +11,12 @@ if (typeof globalThis.WebSocket !== 'function' || typeof globalThis.fetch !== 'f
 const here = dirname(fileURLToPath(import.meta.url));
 const uiScriptPath = join(here, '..', '..', 'lib', 'overview-ui.js');
 
-const store = createMemoStore();
+const log = msg => console.log(`[ptmod-memo] ${msg}`);
+const store = createMemoStore({ watch: true, onLog: log });
 const bridge = startCdpBridge({
   store,
   uiScriptPath,
-  onLog: msg => console.log(`[ptmod-memo] ${msg}`)
+  onLog: log
 });
 
 let exiting = false;
@@ -25,6 +26,7 @@ const shutdown = async () => {
   try {
     await bridge.stop();
   } finally {
+    store.close();
     process.exit(0);
   }
 };

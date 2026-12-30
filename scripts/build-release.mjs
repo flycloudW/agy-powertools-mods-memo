@@ -24,8 +24,10 @@ const filesToInclude = [
   'install.sh',
   'uninstall.sh',
   'assets',
+  'bin',
   'lib',
-  'sidecars'
+  'sidecars',
+  'skills'
 ];
 
 for (const rel of filesToInclude) {
@@ -45,9 +47,11 @@ artifacts.push({ name: tgzName, path: tgzPath });
 const zipName = `${pluginId}-v${version}.zip`;
 const zipPath = join(distDir, zipName);
 if (process.platform === 'win32') {
+  const psStage = stageDir.replace(/'/g, "''");
+  const psZip = zipPath.replace(/'/g, "''");
   const psRes = spawnSync(
     'powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-Command', `Compress-Archive -Path '${stageDir}' -DestinationPath '${zipPath}' -Force`],
+    ['-NoProfile', '-NonInteractive', '-Command', `Compress-Archive -LiteralPath '${psStage}' -DestinationPath '${psZip}' -Force`],
     { stdio: 'inherit' }
   );
   if (psRes.status === 0 && existsSync(zipPath)) artifacts.push({ name: zipName, path: zipPath });

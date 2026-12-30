@@ -1,11 +1,14 @@
 {
   "name": "agy-powertools-mods-memo",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Companion mod for Agy Powertools: collapsible, auto-growing global checklist and scratchpad memo inside Antigravity's Overview panel.",
   "license": "MIT",
   "author": "flycloudW",
+  "bin": {
+    "overview-memo": "./bin/memo.mjs"
+  },
   "engines": {
     "node": ">=22.4.0"
   },
@@ -14,8 +17,8 @@
     "url": "https://github.com/flycloudW/agy-powertools-mods-memo.git"
   },
   "scripts": {
-    "check": "node --check lib/store.mjs && node --check lib/cdp-bridge.mjs && node --check lib/overview-ui.js && node --check sidecars/memo/main.mjs && node --check scripts/build-release.mjs",
-    "test": "node --test test/store.test.mjs test/cdp-bridge.test.mjs",
+    "check": "node --check lib/store.mjs && node --check lib/cli.mjs && node --check bin/memo.mjs && node --check lib/cdp-bridge.mjs && node --check lib/overview-ui.js && node --check sidecars/memo/main.mjs && node --check scripts/build-release.mjs",
+    "test": "node --test test/store.test.mjs test/cli.test.mjs test/cdp-bridge.test.mjs",
     "pack:release": "node scripts/build-release.mjs"
   }
 }

@@ -10,9 +10,38 @@ $RuntimePaths = @(
   'LICENSE',
   'README.md',
   'assets',
+  'bin',
   'lib',
-  'sidecars'
+  'sidecars',
+  'skills'
 )
+
+function Sync-Tree {
+  param(
+    [Parameter(Mandatory = $true)][string]$Src,
+    [Parameter(Mandatory = $true)][string]$Dst
+  )
+  if (-not (Test-Path -LiteralPath $Src -PathType Container)) {
+    Copy-Item -LiteralPath $Src -Destination $Dst -Force
+    return
+  }
+  if (-not (Test-Path -LiteralPath $Dst -PathType Container)) {
+    if (Test-Path -LiteralPath $Dst) {
+      Remove-Item -LiteralPath $Dst -Force
+    }
+    New-Item -ItemType Directory -Path $Dst -Force | Out-Null
+  }
+  $expected = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+  foreach ($item in Get-ChildItem -LiteralPath $Src -Force) {
+    [void]$expected.Add($item.Name)
+    Sync-Tree -Src $item.FullName -Dst (Join-Path $Dst $item.Name)
+  }
+  foreach ($existing in Get-ChildItem -LiteralPath $Dst -Force) {
+    if (-not $expected.Contains($existing.Name)) {
+      Remove-Item -LiteralPath $existing.FullName -Recurse -Force
+    }
+  }
+}
 
 New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 
@@ -22,10 +51,7 @@ foreach ($rel in $RuntimePaths) {
     throw "Missing required plugin asset: $rel"
   }
   $dst = Join-Path $TargetDir $rel
-  if (Test-Path -LiteralPath $dst) {
-    Remove-Item -LiteralPath $dst -Recurse -Force
-  }
-  Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+  Sync-Tree -Src $src -Dst $dst
 }
 
 Write-Host "[ptmod-memo] Installed to $TargetDir"
