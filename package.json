@@ -17,8 +17,8 @@
     "url": "https://github.com/flycloudW/agy-powertools-mods-memo.git"
   },
   "scripts": {
-    "check": "node --check lib/store.mjs && node --check lib/cli.mjs && node --check bin/memo.mjs && node --check lib/cdp-bridge.mjs && node --check lib/overview-ui.js && node --check sidecars/memo/main.mjs && node --check scripts/build-release.mjs",
-    "test": "node --test test/store.test.mjs test/cli.test.mjs test/cdp-bridge.test.mjs",
+    "check": "node --check lib/store.mjs && node --check lib/updater.mjs && node --check lib/cli.mjs && node --check bin/memo.mjs && node --check lib/cdp-bridge.mjs && node --check lib/overview-ui.js && node --check sidecars/memo/main.mjs && node --check scripts/build-release.mjs",
+    "test": "node --test test/store.test.mjs test/updater.test.mjs test/cli.test.mjs test/cdp-bridge.test.mjs",
     "pack:release": "node scripts/build-release.mjs"
   }
 }

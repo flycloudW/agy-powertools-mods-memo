@@ -418,3 +418,69 @@ test('pinned origin persists across disconnect and blocks re-attaching same targ
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('update.* binding actions reject untrusted contexts and drop replies after mid-flight context reset', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ptmod-upd-cdp-'));
+  const store = createMemoStore({ filePath: join(dir, 'memo.json') });
+  const uiScriptPath = join(dir, 'ui.js');
+  writeFileSync(uiScriptPath, 'globalThis.__mockUiLoaded = true;', 'utf8');
+  const client = createMockCdpClient({ getHref: () => 'http://127.0.0.1:5173/c/conv1' });
+  const calls = [];
+  let releasePending = null;
+  const mockUpdater = {
+    getStatus: () => ({ rev: 1, currentVersion: '1.1.0', updateAvailable: false, autoCheck: true, phase: 'idle', busy: false }),
+    subscribe: () => () => {},
+    async handleAction(action) {
+      calls.push(action);
+      if (action.type === 'update.check') {
+        await new Promise(r => { releasePending = r; });
+      }
+      return { ok: true, status: { rev: 2, currentVersion: '1.1.0', phase: 'idle', busy: false } };
+    }
+  };
+  const bridge = startCdpBridge({
+    store,
+    updater: mockUpdater,
+    uiScriptPath,
+    pollMs: 1000,
+    reinjectDelayMs: 40,
+    readPortFn: () => 14722,
+    listTargetsFn: async () => [{
+      id: 'T_UPD',
+      type: 'page',
+      title: 'Work - Antigravity',
+      url: 'http://127.0.0.1:5173/c/conv1',
+      webSocketDebuggerUrl: 'ws://127.0.0.1:14722/devtools/page/T_UPD'
+    }],
+    connectCdpFn: async () => client
+  });
+  try {
+    await sleep(40);
+    assert.equal(bridge.status().verifiedCount, 1);
+
+    // 1. Untrusted executionContextId must be ignored
+    client.emit({
+      method: 'Runtime.bindingCalled',
+      params: { name: HOST_BINDING_NAME, executionContextId: 999, payload: JSON.stringify({ reqId: 'bad', action: { type: 'update.apply' } }) }
+    });
+    await sleep(20);
+    assert.equal(calls.length, 0);
+
+    // 2. Trusted context invoking async update.check whose context is cleared mid-flight must NOT receive stale reply
+    client.sent.length = 0;
+    client.emit({
+      method: 'Runtime.bindingCalled',
+      params: { name: HOST_BINDING_NAME, executionContextId: 10, payload: JSON.stringify({ reqId: 'mid', action: { type: 'update.check' } }) }
+    });
+    await sleep(20);
+    assert.equal(calls.length, 1);
+    client.emit({ method: 'Runtime.executionContextsCleared', params: {} });
+    releasePending?.();
+    await sleep(30);
+    const staleReplies = client.sent.filter(s => s.method === 'Runtime.evaluate' && String(s.params.expression).includes('"mid"'));
+    assert.equal(staleReplies.length, 0);
+  } finally {
+    await bridge.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

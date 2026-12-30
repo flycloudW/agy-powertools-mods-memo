@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createMemoStore } from '../../lib/store.mjs';
 import { startCdpBridge } from '../../lib/cdp-bridge.mjs';
+import { createUpdater } from '../../lib/updater.mjs';
 
 if (typeof globalThis.WebSocket !== 'function' || typeof globalThis.fetch !== 'function') {
   console.error('[ptmod-memo] Requires Node.js >= 22.4 with built-in WebSocket and fetch.');
@@ -9,28 +10,46 @@ if (typeof globalThis.WebSocket !== 'function' || typeof globalThis.fetch !== 'f
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const uiScriptPath = join(here, '..', '..', 'lib', 'overview-ui.js');
+const pluginRoot = resolve(here, '..', '..');
+const uiScriptPath = join(pluginRoot, 'lib', 'overview-ui.js');
 
 const log = msg => console.log(`[ptmod-memo] ${msg}`);
 const store = createMemoStore({ watch: true, onLog: log });
-const bridge = startCdpBridge({
-  store,
-  uiScriptPath,
-  onLog: log
-});
 
 let exiting = false;
-const shutdown = async () => {
+let bridge = null;
+let updater = null;
+
+const shutdown = async ({ disposeUi = true } = {}) => {
   if (exiting) return;
   exiting = true;
   try {
-    await bridge.stop();
+    updater?.stop();
+    if (bridge) await bridge.stop({ disposeUi });
   } finally {
     store.close();
     process.exit(0);
   }
 };
 
-process.on('SIGINT', () => { void shutdown(); });
-process.on('SIGTERM', () => { void shutdown(); });
-process.on('disconnect', () => { void shutdown(); });
+updater = createUpdater({
+  pluginRoot,
+  onApplied: ({ toVersion }) => {
+    log(`hot-update v${toVersion} staged; restarting sidecar for live reload`);
+    setTimeout(() => { void shutdown({ disposeUi: false }); }, 350);
+  },
+  onLog: log
+});
+
+bridge = startCdpBridge({
+  store,
+  updater,
+  uiScriptPath,
+  onLog: log
+});
+
+updater.start();
+
+process.on('SIGINT', () => { void shutdown({ disposeUi: true }); });
+process.on('SIGTERM', () => { void shutdown({ disposeUi: true }); });
+process.on('disconnect', () => { void shutdown({ disposeUi: true }); });
