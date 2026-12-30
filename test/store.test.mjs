@@ -369,6 +369,7 @@ test('dangling symlinks on memo.json and .memo.lock are rejected', t => {
       assert.equal(res.ok, false);
       assert.equal(res.code, 'write-failed');
       assert.match(res.error, /symlink/i);
+      assert.equal(existsSync(join(lockDir, 'missing.lock')), false, 'dangling symlink target must never be created');
     } finally {
       rmSync(lockDir, { recursive: true, force: true });
     }
